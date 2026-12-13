@@ -1,0 +1,33 @@
+CAMBER - OPTIMISATION LOGIC
+
+Design vector:
+    x = [camber, camber position, thickness]
+
+Operating envelope:
+    alpha = [alpha_1, ..., alpha_n]
+
+For each candidate geometry, XFOIL evaluates every requested angle of attack.
+The pointwise performance values are:
+    LD_i = CL_i / CD_i
+
+Normalised weights satisfy:
+    sum(w_i) = 1
+
+Weighted mean and standard deviation:
+    mu_w = sum(w_i * LD_i)
+    sigma_w = sqrt(sum(w_i * (LD_i - mu_w)^2))
+
+Objective:
+    maximise J = mu_w - lambda * sigma_w
+
+At each iteration:
+    1. Evaluate x +/- step_j for each of the three geometry variables j.
+    2. Discard out-of-bounds duplicates and failed XFOIL envelopes.
+    3. Move to the converged neighbour with the greatest increase in J.
+    4. Otherwise reduce all three step sizes.
+    5. Stop when all steps fall below their minimum sizes, the iteration limit
+       is reached, or the geometry evaluation budget is exhausted.
+
+Repeat from multiple random initial geometries and return the best converged
+candidate. The local plateau diagnostic is based on already-evaluated designs
+near the selected geometry and is empirical rather than a formal guarantee.
